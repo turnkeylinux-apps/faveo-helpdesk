@@ -35,9 +35,13 @@ Updating Faveo Helpdesk
 The appliance installs the supported Faveo Helpdesk Community release from
 the official upstream repository. Before updating, create a TKLBAM or
 equivalent backup, review the upstream release notes and follow the official
-`Faveo upgrade documentation`_. The application runs its database migrations
-with ``turnkey-artisan database:sync`` after updated application files have
-been installed.
+`Faveo upgrade documentation`_. After replacing the application files, run
+``faveo-compat apply`` to restore and verify the appliance compatibility fixes,
+then run ``turnkey-artisan database:sync`` for database migrations, followed by
+``faveo-compat database`` and ``supervisorctl restart all``. If the compatibility
+command reports that an upstream file has changed, review the patch for that
+release before returning the helpdesk to service. Run ``faveo-compat check`` to
+verify the file fixes on an installed system.
 
 .. _Faveo Helpdesk: https://www.faveohelpdesk.com/
 .. _Android: https://play.google.com/store/apps/details?id=co.helpdesk.faveo

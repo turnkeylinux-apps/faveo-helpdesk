@@ -1,0 +1,18 @@
+--- a/app/Http/Requests/helpdesk/Mail/MailRequest.php
++++ b/app/Http/Requests/helpdesk/Mail/MailRequest.php
+@@ -32,10 +32,14 @@
+         $rules = [
+             'email_address'    => $email_address_rule,
+             'email_name'       => 'required',
+-            'password'         => 'required',
++            'password'         => 'required_if:fetching_status,on',
+             'sending_protocol' => 'required_if:sending_status,on',
+         ];
+         $driver = $this->input('sending_protocol');
++        $service = (new \App\Model\MailJob\MailService())->find($driver);
++        if ($this->input('sending_status') === 'on' && $service && $service->short_name === 'smtp') {
++            $rules['password'] = 'required';
++        }
+         $driver_rules = $this->getDriver($driver);
+         $rules = array_merge($rules, $driver_rules);
+ 

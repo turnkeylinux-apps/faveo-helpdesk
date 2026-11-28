@@ -1,0 +1,39 @@
+#!/bin/bash
+set -euo pipefail
+
+usage() {
+    echo 'Usage: faveo-compat {check|apply|database}' >&2
+    exit 2
+}
+
+[[ $# == 1 && ( $1 == check || $1 == apply || $1 == database ) ]] || usage
+mode=$1
+if [[ $mode == database ]]; then
+    mysql faveo --execute 'ALTER TABLE failed_jobs ADD COLUMN IF NOT EXISTS exception LONGTEXT NOT NULL;'
+    echo 'Faveo failed-job schema verified.'
+    exit 0
+fi
+root=/var/www/faveo-helpdesk
+patches=/usr/local/share/faveo-compat/patches
+cd "$root"
+
+# Check every patch before changing anything. Reject changed upstream context;
+# a new upstream release may need a reviewed patch instead of a fuzzy match.
+pending=()
+for change in "$patches"/*.patch; do
+    [[ -f "$change" ]] || { echo 'No Faveo compatibility patches found' >&2; exit 1; }
+    if patch --batch --silent --fuzz=0 -p1 --reverse --forward --dry-run < "$change" >/dev/null 2>&1; then
+        continue
+    fi
+    if [[ $mode == apply ]] && patch --batch --silent --fuzz=0 -p1 --forward --dry-run < "$change" >/dev/null 2>&1; then
+        pending+=("$change")
+    else
+        echo "Faveo compatibility check failed: $(basename "$change"). Review this upstream version before continuing." >&2
+        exit 1
+    fi
+done
+
+for change in "${pending[@]}"; do
+    patch --batch --fuzz=0 -p1 --forward < "$change"
+done
+echo 'Faveo compatibility patches verified.'

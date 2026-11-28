@@ -1,0 +1,13 @@
+--- a/app/Http/Controllers/Common/PhpMailController.php
++++ b/app/Http/Controllers/Common/PhpMailController.php
+@@ -181,6 +181,10 @@
+     public function setMailConfig($mail)
+     {
+         switch ($mail->sending_protocol) {
++            case 'mail':
++            case 'sendmail':
++                \Mail::setSymfonyTransport(new \Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport('127.0.0.1', 25));
++                break;
+             case 'smtp':
+                 $config = ['host' => $mail->sending_host,
+                     'port'        => $mail->sending_port,

@@ -1,3 +1,18 @@
+turnkey-faveo-helpdesk-19.1 (1) turnkey; urgency=medium
+
+  * Use the configured mailbox login when fetching incoming support email.
+  * Configure the public HTTPS address so support links work for visitors.
+  * Reload queue workers after regenerating the application key, and restore
+    Laravel's failed-job exception field so mail errors can be recorded.
+  * Stop scheduling a redundant queue listener that times out every minute.
+  * Route PHP Mail and Send Mail through the local Postfix relay, and provide
+    a compatibility check and reapply command for application upgrades.
+  * Restore the required PHP IMAP extension from the scoped Sury repository.
+    The upstream PECL extension and UW c-client are unmaintained; assess this
+    dependency before release.
+
+ -- TurnKey GNU/Linux <admin@turnkeylinux.org>  Sat, 28 Nov 2026 00:00:00 +0000
+
 turnkey-faveo-helpdesk-19.0.3 (1) turnkey; urgency=medium
 
   * Highlights:

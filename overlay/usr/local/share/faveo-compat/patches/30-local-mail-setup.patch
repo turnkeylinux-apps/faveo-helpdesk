@@ -1,0 +1,16 @@
+--- a/app/Http/Controllers/Admin/helpdesk/EmailsController.php
++++ b/app/Http/Controllers/Admin/helpdesk/EmailsController.php
+@@ -253,6 +253,13 @@
+         $enc = $request->input('sending_encryption');
+         $service_request = $request->except('sending_status', '_token', 'email_address', 'email_name', 'user_name', 'password', 'department', 'priority', 'help_topic', 'fetching_protocol', 'fetching_host', 'fetching_port', 'fetching_encryption', 'imap_authentication', 'sending_protocol', 'sending_host', 'sending_port', 'sending_encryption', 'smtp_authentication', 'internal_notes', '_wysihtml5_mode');
+ 
++        if (in_array($driver, ['mail', 'sendmail'], true)) {
++            $transport = new EsmtpTransport('127.0.0.1', 25);
++            $transport->start();
++
++            return 1;
++        }
++
+         $this->emailService($driver, $service_request);
+         $this->setMailConfig($driver, $address, $name, $username, $password, $enc, $host, $port);
+         $transport = new EsmtpTransport($host, $port);

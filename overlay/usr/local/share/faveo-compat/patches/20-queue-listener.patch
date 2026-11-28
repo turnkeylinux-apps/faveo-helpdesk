@@ -1,0 +1,11 @@
+--- a/app/Console/Kernel.php
++++ b/app/Console/Kernel.php
+@@ -41,7 +41,7 @@
+             $this->execute($schedule, 'fetching');
+             $this->execute($schedule, 'notification');
+             $this->execute($schedule, 'work');
+-            if ($this->getCurrentQueue() != 'sync') {
++            if (!in_array($this->getCurrentQueue(), ['sync', 'redis'], true)) {
+                 $schedule->command('queue:listen '.$this->getCurrentQueue().' --sleep 60')->everyMinute();
+             }
+         }

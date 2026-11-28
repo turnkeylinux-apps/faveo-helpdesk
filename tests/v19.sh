@@ -27,7 +27,7 @@ apache2ctl -t
 apache2ctl -M 2>/dev/null | grep -q ' rewrite_module '
 apache2ctl -M 2>/dev/null | grep -q ' ssl_module '
 grep -Fxq 'VERSION_CODENAME=trixie' /etc/os-release
-grep -Eq '^turnkey-faveo-helpdesk-19\.0' /etc/turnkey_version
+grep -Eq '^turnkey-faveo-helpdesk-19\.(0|1)' /etc/turnkey_version
 grep -Fq '[40faveo-helpdesk] successfully completed' /var/log/inithooks.log
 
 installed_version=$(sed -n 's/^APP_VERSION=//p' \
@@ -35,7 +35,7 @@ installed_version=$(sed -n 's/^APP_VERSION=//p' \
 test "$installed_version" = v2.0.3
 php_version=$(php --version | head -n1)
 [[ $php_version == 'PHP 8.4.'* ]]
-for module in bcmath curl gd gmp intl ldap mbstring mysqli pdo_mysql redis soap xml zip; do
+for module in bcmath curl gd gmp imap intl ldap mbstring mysqli pdo_mysql redis soap xml zip; do
     php -m | grep -Fxiq "$module"
 done
 
@@ -114,7 +114,7 @@ grep -Rqs '^Suites: trixie' /etc/apt/sources.list.d
 ! grep -Rqi bookworm /etc/apt/sources.list /etc/apt/sources.list.d
 
 cat >"$result" <<EOF
-package_source=Official Faveo Helpdesk Community release $installed_version, archive SHA-256 8b42f15c164a2e7cdf87ab53ed00c3c806ac7efa96e201405886fe559af93252; PHP, MariaDB, Apache, Redis and extensions from Debian Trixie
+package_source=Official Faveo Helpdesk Community release $installed_version, archive SHA-256 8b42f15c164a2e7cdf87ab53ed00c3c806ac7efa96e201405886fe559af93252; PHP, MariaDB, Apache and Redis from Debian Trixie; PHP IMAP and c-client from signed Sury
 installed_version=Faveo Helpdesk Community $installed_version; $php_version; mariadb-server $(dpkg-query -W -f='${Version}' mariadb-server)
 runtime_checks=normal init; Apache TLS; firstboot administrator HTTPS login; authenticated ticket create through the real web form; direct MariaDB persistence; Redis queue worker; Supervisor workers and scheduler; Adminer, Webmin and local Postfix
 updater_command=official GitHub latest-release query followed by the documented Faveo file update and turnkey-artisan database:sync

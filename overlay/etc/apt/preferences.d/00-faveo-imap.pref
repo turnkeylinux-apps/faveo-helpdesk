@@ -1,0 +1,7 @@
+Package: php8.4-imap libc-client2007e mlock
+Pin: origin packages.sury.org
+Pin-Priority: 500
+
+Package: /.+/
+Pin: origin packages.sury.org
+Pin-Priority: -1

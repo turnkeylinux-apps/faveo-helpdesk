@@ -28,5 +28,6 @@ redis-server
 supervisor
 
 unzip
+patch
 
 expect      /* Used to interact with interactive php aritsan commands */

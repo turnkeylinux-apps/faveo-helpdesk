@@ -18,9 +18,19 @@ CONF=$WEBROOT/.env
 LOC_SHARE=/usr/local/share
 LOC_BIN=/usr/local/bin
 
+# Faveo requires the PHP IMAP extension for both inbox headers and mail fetch.
+# Debian 13 does not package it; restrict the existing signed Sury source to
+# its IMAP extension and c-client dependencies. These components are no longer
+# maintained upstream; their use remains a release decision.
+dpkg -i "$SRC/debsuryorg-archive-keyring.deb"
+rm "$SRC/debsuryorg-archive-keyring.deb"
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y php8.4-imap libc-client2007e mlock
+
 # install Faveo
 tar xf $SRC/faveo-helpdesk-*.tar.gz -C /var/www
 mv $WEBROOT* $WEBROOT
+/usr/local/sbin/faveo-compat apply
 chown -R www-data:www-data $WEBROOT
 rm -f $SRC/faveo-helpdesk-*.tar.gz
 
@@ -37,6 +47,10 @@ cd $WEBROOT
 sed -i "s|DB_PASS|$DB_PASS|g" $SRC/install.exp
 $SRC/install.exp
 $SRC/populate-db.exp
+
+# Laravel's current failed-job provider writes the exception details. Faveo's
+# bundled schema predates that field and otherwise drops failed queue jobs.
+/usr/local/sbin/faveo-compat database
 
 mysql --batch --execute "update faveo.users set user_name='$ADMIN_USER', first_name='$ADMIN_FNAME', last_name='$ADMIN_LNAME' where id='1';"
 /usr/lib/inithooks/bin/faveo-helpdesk.py --email="$ADMIN_MAIL" --pass="$ADMIN_PASS"

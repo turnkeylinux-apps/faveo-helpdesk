@@ -1,0 +1,11 @@
+--- a/app/Http/Controllers/Agent/helpdesk/MailController.php
++++ b/app/Http/Controllers/Agent/helpdesk/MailController.php
+@@ -161,7 +161,7 @@
+     {
+         //  dd($email);
+         if ($email) {
+-            $username = $email->email_address;
++            $username = $email->user_name ?: $email->email_address;
+             $password = $email->password;
+             $service = $email->fetching_protocol;
+             $host = $email->fetching_host;

@@ -1,0 +1,1 @@
+install --only-upgrade -y php8.4-imap libc-client2007e mlock -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/faveo-imap.sources -o Dir::Etc::sourceparts=nonexistent -o DPkg::Options::=--force-confdef -o DPkg::Options::=--force-confold
